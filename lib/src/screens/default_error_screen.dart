@@ -57,25 +57,7 @@ class DefaultErrorScreen extends StatefulWidget {
   State<DefaultErrorScreen> createState() => _DefaultErrorScreenState();
 }
 
-class _DefaultErrorScreenState extends State<DefaultErrorScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _spinnerController;
-
-  @override
-  void initState() {
-    super.initState();
-    _spinnerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _spinnerController.dispose();
-    super.dispose();
-  }
-
+class _DefaultErrorScreenState extends State<DefaultErrorScreen> {
   @override
   Widget build(BuildContext context) {
     final recovery = widget.recovery;
@@ -205,7 +187,6 @@ class _DefaultErrorScreenState extends State<DefaultErrorScreen>
                         label: isRecovering ? 'Retrying...' : 'Try Again',
                         enabled: !isRecovering && canRetry,
                         isLoading: isRecovering,
-                        spinner: _spinnerController,
                         palette: palette,
                         onTap: () => _handleRetry(recovery),
                       ),
@@ -390,7 +371,6 @@ class _PrimaryActionButton extends StatelessWidget {
   final String label;
   final bool enabled;
   final bool isLoading;
-  final Animation<double> spinner;
   final _ScreenPalette palette;
   final VoidCallback onTap;
 
@@ -398,7 +378,6 @@ class _PrimaryActionButton extends StatelessWidget {
     required this.label,
     required this.enabled,
     required this.isLoading,
-    required this.spinner,
     required this.palette,
     required this.onTap,
   });
@@ -426,15 +405,7 @@ class _PrimaryActionButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (isLoading) ...[
-                  RotationTransition(
-                    turns: spinner,
-                    child: CustomPaint(
-                      size: const Size(16, 16),
-                      painter: _SpinnerPainter(
-                        color: palette.primaryButtonText,
-                      ),
-                    ),
-                  ),
+                  _RecoverySpinner(color: palette.primaryButtonText),
                   const SizedBox(width: 10),
                 ],
                 Text(
@@ -450,6 +421,46 @@ class _PrimaryActionButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _RecoverySpinner extends StatefulWidget {
+  final Color color;
+
+  const _RecoverySpinner({required this.color});
+
+  @override
+  State<_RecoverySpinner> createState() => _RecoverySpinnerState();
+}
+
+class _RecoverySpinnerState extends State<_RecoverySpinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RotationTransition(
+      turns: _controller,
+      child: CustomPaint(
+        size: const Size(16, 16),
+        painter: _SpinnerPainter(color: widget.color),
       ),
     );
   }
