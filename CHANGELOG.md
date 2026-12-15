@@ -1,3 +1,12 @@
+## 0.2.0
+
+* Added `ErrorPresentationMode` on `ErrorGuardConfig` (defaults to `ErrorPresentationMode.unhandledUiOnly`):
+  * Automatically replaces broken widget subtrees via `ErrorWidget.builder` (fixing Flutter grey screens when an unhandled widget build error occurs), while logging background asynchronous/network/BLE errors silently without interrupting users.
+  * Added `ErrorPresentationMode.fullScreenOnWidgetError` (full-screen recovery UI for UI/widget crashes) and `ErrorPresentationMode.fullScreenOnAllEligible` (full-screen recovery UI for all `fullScreenErrorTypes`).
+* Redesigned `DefaultErrorScreen` and `DefaultWidgetErrorFallback` with calm, non-fatal, light/dark-adaptive styling:
+  * Removed command-line/monospace stack trace panels and raw exception dumps from end-user UI.
+  * Built with `package:flutter/widgets.dart` only (removing `package:flutter/material.dart` imports from `lib/` for full Flutter 3.32–3.50+ compatibility).
+
 ## 0.1.0
 
 * Initial Phase 1–3 capabilities:

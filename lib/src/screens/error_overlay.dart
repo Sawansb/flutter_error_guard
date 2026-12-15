@@ -1,7 +1,5 @@
-import 'dart:ui';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../core/error_guard.dart';
 import '../core/error_guard_config.dart';
@@ -139,16 +137,6 @@ class _ErrorOverlayState extends State<ErrorOverlay> {
 
   Widget _wrapWithAmbientProviders(BuildContext context, Widget child) {
     var result = child;
-
-    if (context.findAncestorWidgetOfExactType<Theme>() == null) {
-      final brightness =
-          MediaQuery.maybePlatformBrightnessOf(context) ??
-          PlatformDispatcher.instance.platformBrightness;
-      final fallbackTheme = brightness == Brightness.dark
-          ? ThemeData.dark(useMaterial3: true)
-          : ThemeData.light(useMaterial3: true);
-      result = Theme(data: fallbackTheme, child: result);
-    }
 
     if (MediaQuery.maybeOf(context) == null) {
       final view = View.maybeOf(context);

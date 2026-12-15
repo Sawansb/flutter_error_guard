@@ -208,6 +208,7 @@ void main() {
         FlutterErrorGuard.initialize(
           config: ErrorGuardConfig(
             showErrorScreen: true,
+            presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
             enableDeduplication: false,
             chainPreviousHandler: false,
             actions: ErrorGuardActions(

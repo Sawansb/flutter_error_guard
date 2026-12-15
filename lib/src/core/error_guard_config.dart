@@ -6,7 +6,8 @@ import '../logging/error_sanitizer.dart';
 import '../models/app_error_details.dart';
 import '../models/app_error_type.dart';
 import '../recovery/error_guard_actions.dart';
-import '../screens/error_screen_manager.dart';
+import '../screens/error_screen_manager.dart'
+    show ErrorPresentationMode, defaultFullScreenErrorTypes;
 import 'error_deduplicator.dart';
 
 /// Builder signature for full-screen or root error recovery UI.
@@ -33,8 +34,19 @@ class ErrorGuardConfig {
   /// Whether eligible application-level errors may present a full-screen error UI.
   final bool showErrorScreen;
 
+  /// Controls whether automatic full-screen UI appears only for unhandled UI
+  /// errors, never automatically (`unhandledUiOnly`), or for all eligible
+  /// categories (`fullScreenOnAllEligible`).
+  ///
+  /// Defaults to [ErrorPresentationMode.unhandledUiOnly] so background
+  /// asynchronous, network, or hardware errors do not interrupt users unless
+  /// explicitly opted into.
+  final ErrorPresentationMode presentationMode;
+
   /// Error categories eligible for full-screen presentation when
-  /// [showErrorScreen] is `true` and [shouldShowFullScreen] is `null`.
+  /// [showErrorScreen] is `true`, [presentationMode] is
+  /// [ErrorPresentationMode.fullScreenOnAllEligible], and
+  /// [shouldShowFullScreen] is `null`.
   final Set<AppErrorType> fullScreenErrorTypes;
 
   /// Optional predicate overriding [fullScreenErrorTypes] to decide whether an
@@ -97,6 +109,7 @@ class ErrorGuardConfig {
   /// Creates an immutable [ErrorGuardConfig].
   const ErrorGuardConfig({
     this.showErrorScreen = true,
+    this.presentationMode = ErrorPresentationMode.unhandledUiOnly,
     this.fullScreenErrorTypes = defaultFullScreenErrorTypes,
     this.shouldShowFullScreen,
     this.actions = const ErrorGuardActions(),
@@ -120,6 +133,7 @@ class ErrorGuardConfig {
   /// Returns a copy of this configuration with the specified fields updated.
   ErrorGuardConfig copyWith({
     bool? showErrorScreen,
+    ErrorPresentationMode? presentationMode,
     Set<AppErrorType>? fullScreenErrorTypes,
     FullScreenErrorPredicate? shouldShowFullScreen,
     ErrorGuardActions? actions,
@@ -141,6 +155,7 @@ class ErrorGuardConfig {
   }) {
     return ErrorGuardConfig(
       showErrorScreen: showErrorScreen ?? this.showErrorScreen,
+      presentationMode: presentationMode ?? this.presentationMode,
       fullScreenErrorTypes: fullScreenErrorTypes ?? this.fullScreenErrorTypes,
       shouldShowFullScreen: shouldShowFullScreen ?? this.shouldShowFullScreen,
       actions: actions ?? this.actions,

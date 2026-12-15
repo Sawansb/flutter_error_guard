@@ -42,6 +42,7 @@ void main() {
         await _withErrorGuard(
           ErrorGuardConfig(
             showErrorScreen: true,
+            presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
             chainPreviousHandler: false,
             actions: ErrorGuardActions(
               onRetry: () {
@@ -135,6 +136,7 @@ void main() {
         await _withErrorGuard(
           const ErrorGuardConfig(
             showErrorScreen: true,
+            presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
             chainPreviousHandler: false,
           ),
           () async {
@@ -163,6 +165,7 @@ void main() {
       await _withErrorGuard(
         ErrorGuardConfig(
           showErrorScreen: true,
+          presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
           chainPreviousHandler: false,
           errorBuilder: (context, error, stackTrace) {
             return Material(
@@ -209,6 +212,7 @@ void main() {
         await _withErrorGuard(
           ErrorGuardConfig(
             showErrorScreen: true,
+            presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
             chainPreviousHandler: false,
             errorBuilder: (context, error, stackTrace) {
               throw StateError('Synchronous custom screen throw');
@@ -240,6 +244,7 @@ void main() {
         await _withErrorGuard(
           ErrorGuardConfig(
             showErrorScreen: true,
+            presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
             chainPreviousHandler: false,
             errorBuilder: (context, error, stackTrace) {
               return const _ThrowingCustomScreen();
@@ -273,6 +278,7 @@ void main() {
         await _withErrorGuard(
           ErrorGuardConfig(
             showErrorScreen: true,
+            presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
             enableDeduplication: true,
             chainPreviousHandler: false,
             errorBuilder: (context, error, stackTrace) {
@@ -303,7 +309,7 @@ void main() {
     );
 
     testWidgets(
-      'DefaultErrorScreen respects dark theme and toggles technical details only when showDetails is true',
+      'DefaultErrorScreen adapts to dark theme, shows reference ID only when showDetails is true, and never renders raw stack traces',
       (tester) async {
         final error = AppErrorDetails(
           id: 'err_dark_1',
@@ -323,8 +329,13 @@ void main() {
         );
 
         expect(find.text('Something went wrong'), findsOneWidget);
-        expect(find.text('Technical Details'), findsNothing);
+        expect(
+          find.text('Your data is safe • Safe to continue'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('err_dark_1'), findsNothing);
         expect(find.textContaining('Secret internal exception'), findsNothing);
+        expect(find.textContaining('secretFrame'), findsNothing);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -333,14 +344,9 @@ void main() {
           ),
         );
 
-        expect(find.text('Technical Details'), findsOneWidget);
+        expect(find.text('Reference: err_dark_1'), findsOneWidget);
+        expect(find.textContaining('Secret internal exception'), findsNothing);
         expect(find.textContaining('secretFrame'), findsNothing);
-
-        await tester.tap(find.text('Technical Details'));
-        await tester.pump();
-
-        expect(find.textContaining('err_dark_1'), findsOneWidget);
-        expect(find.textContaining('secretFrame'), findsOneWidget);
       },
     );
 
@@ -350,6 +356,7 @@ void main() {
       await _withErrorGuard(
         const ErrorGuardConfig(
           showErrorScreen: true,
+          presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
           chainPreviousHandler: false,
         ),
         () async {
@@ -377,5 +384,72 @@ void main() {
         },
       );
     });
+
+    testWidgets(
+      'default unhandledUiOnly mode logs background async/server errors without interrupting UI',
+      (tester) async {
+        await _withErrorGuard(
+          const ErrorGuardConfig(chainPreviousHandler: false),
+          () async {
+            await tester.pumpWidget(
+              FlutterErrorGuard.wrap(
+                child: const MaterialApp(
+                  home: Scaffold(body: Text('Active BLE Screen')),
+                ),
+              ),
+            );
+
+            FlutterErrorGuard.reportError(
+              StateError('Background GATT busy'),
+              type: AppErrorType.asynchronous,
+            );
+            FlutterErrorGuard.reportError(
+              StateError('Background 503'),
+              type: AppErrorType.server,
+            );
+            await tester.pump();
+
+            expect(FlutterErrorGuard.isErrorScreenVisible, isFalse);
+            expect(find.byType(DefaultErrorScreen), findsNothing);
+            expect(find.text('Active BLE Screen'), findsOneWidget);
+            expect(FlutterErrorGuard.getLogs(), hasLength(2));
+          },
+        );
+      },
+    );
+
+    testWidgets(
+      'fullScreenOnWidgetError shows DefaultErrorScreen on UI crashes while keeping async errors silent',
+      (tester) async {
+        await _withErrorGuard(
+          const ErrorGuardConfig(
+            presentationMode: ErrorPresentationMode.fullScreenOnWidgetError,
+            chainPreviousHandler: false,
+          ),
+          () async {
+            await tester.pumpWidget(
+              FlutterErrorGuard.wrap(
+                child: const MaterialApp(home: Scaffold(body: Text('Home'))),
+              ),
+            );
+
+            FlutterErrorGuard.reportError(
+              StateError('Background async error'),
+              type: AppErrorType.asynchronous,
+            );
+            await tester.pump();
+            expect(FlutterErrorGuard.isErrorScreenVisible, isFalse);
+
+            FlutterErrorGuard.reportError(
+              StateError('Widget build failed'),
+              type: AppErrorType.widgetBuild,
+            );
+            await tester.pump();
+            expect(FlutterErrorGuard.isErrorScreenVisible, isTrue);
+            expect(find.byType(DefaultErrorScreen), findsOneWidget);
+          },
+        );
+      },
+    );
   });
 }

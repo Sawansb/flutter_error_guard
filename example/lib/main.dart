@@ -44,6 +44,7 @@ class ErrorDemoController extends ChangeNotifier {
 
     return ErrorGuardConfig(
       showErrorScreen: true,
+      presentationMode: ErrorPresentationMode.fullScreenOnAllEligible,
       enableLogging: true,
       enableDebugLogs: true,
       showStackTrace: true,

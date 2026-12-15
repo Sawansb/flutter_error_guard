@@ -32,7 +32,7 @@ Or add it to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_error_guard: ^0.1.0
+  flutter_error_guard: ^0.2.0
 ```
 
 ## 4. Quick Start
@@ -83,6 +83,7 @@ Configure behavior through `ErrorGuardConfig`:
 ```dart
 final config = ErrorGuardConfig(
   showErrorScreen: true,
+  presentationMode: ErrorPresentationMode.unhandledUiOnly,
   fullScreenErrorTypes: defaultFullScreenErrorTypes,
   shouldShowFullScreen: null,
   actions: ErrorGuardActions(
@@ -110,14 +111,18 @@ final config = ErrorGuardConfig(
 );
 ```
 
+Choose when automatic recovery UI renders using `presentationMode`:
+- `ErrorPresentationMode.unhandledUiOnly` (default): Replaces broken widget subtrees via `ErrorWidget.builder` (fixing grey screens) while keeping background async, network, and hardware errors silent.
+- `ErrorPresentationMode.fullScreenOnWidgetError`: Presents `DefaultErrorScreen` automatically on unhandled widget/rendering/null-check UI crashes while keeping background async errors silent.
+- `ErrorPresentationMode.fullScreenOnAllEligible`: Presents `DefaultErrorScreen` for all categories in `fullScreenErrorTypes`.
+
 ## 6. Default Error Screen
 
-When an eligible error occurs and no custom `errorBuilder` is set, `ErrorOverlay` renders `DefaultErrorScreen`:
+When a full-screen error is presented and no custom `errorBuilder` is set, `ErrorOverlay` renders `DefaultErrorScreen`:
 
-- Displays a responsive light/dark layout with `"Something went wrong"` and `"We encountered an unexpected issue. Don't worry, you can try again."`
+- Displays a calm, non-fatal light/dark card built on `package:flutter/widgets.dart` with `"Something went wrong"` and `"This part of the app hit a small hiccup. Your data is safe — you can try again or head back home."`
 - Renders configured action buttons (`Try Again`, `Go to Home`, `Contact Support`, or `Dismiss`).
-- Shows an expandable **Technical Details** panel **only** in debug mode (`kDebugMode`) or when `showStackTrace: true`.
-- Never exposes raw internal exception messages or stack traces in release builds by default.
+- Never renders command-line stack traces or raw internal exception dumps to end users (when `showStackTrace: true`, only a subtle `Reference: <error.id>` pill is shown).
 
 ## 7. Custom Error Screen
 

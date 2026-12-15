@@ -5,8 +5,33 @@ import '../core/error_guard_config.dart';
 import '../models/app_error_details.dart';
 import '../models/app_error_type.dart';
 
+/// Controls when `flutter_error_guard` automatically presents recovery UI.
+enum ErrorPresentationMode {
+  /// Only replaces broken widget subtrees via `ErrorWidget.builder`
+  /// (preventing Flutter's grey/red screen when an unhandled widget build error
+  /// occurs and no UI error state was rendered).
+  ///
+  /// Background asynchronous, network, and server errors are still captured,
+  /// deduplicated, sanitized, logged, and forwarded to reporting adapters
+  /// silently. Call `FlutterErrorGuard.showErrorScreen(details)` to present
+  /// full-screen UI manually when needed.
+  unhandledUiOnly,
+
+  /// Replaces broken widget subtrees via `ErrorWidget.builder` and presents the
+  /// full-screen recovery UI automatically for unhandled UI/widget-level
+  /// failures (`widgetBuild`, `rendering`, `nullCheck`), while keeping
+  /// background asynchronous, network, and server errors silent.
+  fullScreenOnWidgetError,
+
+  /// Automatically presents the full-screen recovery UI for all errors
+  /// matching `ErrorGuardConfig.fullScreenErrorTypes` (or
+  /// `ErrorGuardConfig.shouldShowFullScreen`).
+  fullScreenOnAllEligible,
+}
+
 /// Default error categories that trigger full-screen error presentation when
-/// `ErrorGuardConfig.showErrorScreen` is enabled.
+/// `ErrorGuardConfig.presentationMode` is
+/// [ErrorPresentationMode.fullScreenOnAllEligible].
 const Set<AppErrorType> defaultFullScreenErrorTypes = {
   AppErrorType.nullCheck,
   AppErrorType.asynchronous,
@@ -63,7 +88,16 @@ class ErrorScreenManager extends ChangeNotifier {
       }
     }
 
-    return config.fullScreenErrorTypes.contains(error.type);
+    switch (config.presentationMode) {
+      case ErrorPresentationMode.unhandledUiOnly:
+        return false;
+      case ErrorPresentationMode.fullScreenOnWidgetError:
+        return error.type == AppErrorType.widgetBuild ||
+            error.type == AppErrorType.rendering ||
+            error.type == AppErrorType.nullCheck;
+      case ErrorPresentationMode.fullScreenOnAllEligible:
+        return config.fullScreenErrorTypes.contains(error.type);
+    }
   }
 
   /// Presents the full-screen error interface for [error].

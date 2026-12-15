@@ -40,4 +40,5 @@ export 'src/screens/default_error_screen.dart' show DefaultErrorScreen;
 export 'src/screens/default_widget_error_fallback.dart'
     show DefaultWidgetErrorFallback;
 export 'src/screens/error_overlay.dart' show ErrorGuardScope, ErrorOverlay;
-export 'src/screens/error_screen_manager.dart' show defaultFullScreenErrorTypes;
+export 'src/screens/error_screen_manager.dart'
+    show ErrorPresentationMode, defaultFullScreenErrorTypes;

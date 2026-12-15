@@ -2,7 +2,7 @@ name: flutter_error_guard
 description: >-
   Centralized error detection, classification, logging, and UI recovery
   system for Flutter applications.
-version: 0.1.0
+version: 0.2.0
 homepage: https://github.com/Sawansb/flutter_error_guard
 repository: https://github.com/Sawansb/flutter_error_guard
 issue_tracker: https://github.com/Sawansb/flutter_error_guard/issues
