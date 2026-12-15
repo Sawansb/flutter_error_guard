@@ -368,7 +368,7 @@ By default, `ErrorSanitizer` redacts `Bearer` tokens, `password`/`secret`/`token
 
 ## 18. Example Application
 
-See [example/lib/main.dart](example/lib/main.dart) for an interactive demonstration containing:
+See [example/lib/main.dart](https://github.com/Sawansb/flutter_error_guard/blob/main/example/lib/main.dart) for an interactive demonstration containing:
 
 - A pinned live status panel displaying error category, error ID, message, handling status, screen presentation status, and stored log count.
 - Switches between `DefaultErrorScreen` vs custom branded error screen, and local widget fallback vs full-screen widget-error mode.
@@ -394,4 +394,4 @@ cd example && flutter analyze && flutter test
 
 ## 20. License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](https://github.com/Sawansb/flutter_error_guard/blob/main/LICENSE).

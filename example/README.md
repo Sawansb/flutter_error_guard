@@ -1,16 +1,10 @@
 # flutter_error_guard_example
 
-A new Flutter project.
+Interactive example application demonstrating `flutter_error_guard` capabilities, including local widget fallbacks, full-screen error recovery, custom error screens, child isolate monitoring, network error capture, and fallback-screen recursion safety.
 
-## Getting Started
+## Running the Example
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter run
+```

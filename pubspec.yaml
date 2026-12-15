@@ -3,12 +3,19 @@ description: >-
   Centralized error detection, classification, logging, and UI recovery
   system for Flutter applications.
 version: 0.1.0
-homepage: https://github.com/flutter-error-guard/flutter_error_guard
-repository: https://github.com/flutter-error-guard/flutter_error_guard
+homepage: https://github.com/Sawansb/flutter_error_guard
+repository: https://github.com/Sawansb/flutter_error_guard
+issue_tracker: https://github.com/Sawansb/flutter_error_guard/issues
+topics:
+  - error-handling
+  - logging
+  - crash-reporting
+  - error-recovery
+  - flutter
 
 environment:
   sdk: ^3.8.1
-  flutter: '>=3.24.0'
+  flutter: '>=3.32.0'
 
 dependencies:
   flutter:

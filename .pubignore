@@ -1,0 +1,7 @@
+# Exclude build outputs, IDE files, and maintainer-only docs from pub.dev archive
+build/
+*.iml
+.idea/
+.metadata
+doc/
+MANUAL_VERIFICATION.md
