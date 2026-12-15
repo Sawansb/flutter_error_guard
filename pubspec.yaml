@@ -1,0 +1,20 @@
+name: flutter_error_guard
+description: >-
+  Centralized error detection, classification, logging, and UI recovery
+  system for Flutter applications.
+version: 0.1.0
+homepage: https://github.com/flutter-error-guard/flutter_error_guard
+repository: https://github.com/flutter-error-guard/flutter_error_guard
+
+environment:
+  sdk: ^3.8.1
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
